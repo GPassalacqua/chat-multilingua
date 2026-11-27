@@ -1,0 +1,31 @@
+====================================================
+PROGETTO: CHAT MULTILINGUA CON PROTEZIONE SLANG
+====================================================
+
+1. COME FUNZIONA L'ARCHITETTURA
+- Il Client mittente isola i termini intraducibili (slang di gioco o 
+  gergo aziendale) sostituendoli con dei segnaposto (__T0__, __T1__).
+- Il Client traduce il testo nella lingua universale (Inglese) e lo 
+  invia al Server.
+- Il Server (Node.js) inoltra il pacchetto agli altri utenti nella 
+  stessa stanza senza fare traduzioni pesanti.
+- Il Client destinatario traduce dall'Inglese alla propria lingua e 
+  ripristina i termini intraducibili originali.
+
+2. STRUTTURA DEI FILE SULLA PENDRIVE
+- server.js     : Server Node.js + Socket.io (gestisce stanze e slang).
+- slang.json    : Archivio permanente dei termini intraducibili.
+- index.html    : Interfaccia grafica della chat.
+- style.css     : Stile e impaginazione.
+- slang.js      : Logica di mascheramento/ripristino termini protetti.
+- traduttore.js : Connessione API di traduzione + cache veloce.
+- emoji.js      : Barra emoji tramite codici Unicode.
+- app.js        : Gestione invio/ricezione messaggi, nickname e stanze.
+
+3. COME AVVIARE IL PROGETTO SU QUALSIASI PC (con Node.js)
+1. Apri la cartella sulla pendrive.
+2. Scrivi "cmd" nella barra dell'indirizzo in alto e premi Invio.
+3. Scrivi: node server.js e premi Invio.
+4. Apri il browser (es. Chrome) e vai su: localhost:3000
+   (Per fermare il server: premi Ctrl + C nel terminale).
+====================================================

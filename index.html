@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat Multilingua</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="box">
+    <h3>Chat Multilingua</h3>
+    <input type="text" id="nickname" placeholder="Il tuo Nickname (es. Marco)">
+    
+    <select id="stanza" onchange="cambiaStanza()">
+      <option value="generale">Stanza: Generale</option>
+      <option value="squadra_rossa">Stanza: Squadra Rossa</option>
+      <option value="supporto_it">Stanza: Supporto Tecnico</option>
+    </select>
+
+    <select id="miaLingua">
+      <option value="it">Io parlo: Italiano</option>
+      <option value="en">Io parlo: Inglese</option>
+      <option value="es">Io parlo: Spagnolo</option>
+      <option value="fr">Io parlo: Francese</option>
+    </select>
+
+    <p style="font-size:12px; color:#555;">Slang attivi: <b id="listaSlang"></b></p>
+    <input type="text" id="slangInput" placeholder="Nuovo slang (es. nerf)">
+    <button onclick="aggiungiSlang()" style="background:#28a745; margin-bottom:10px;">+ Aggiungi Slang</button>
+
+    <div id="chatBox"></div>
+    <div id="barraEmoji" style="margin-bottom: 6px; user-select: none;"></div>
+    <input type="text" id="msgInput" placeholder="Scrivi un messaggio...">
+    <button onclick="inviaMessaggio()">Invia</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+  <script src="slang.js"></script>
+  <script src="traduttore.js"></script>
+  <script src="emoji.js"></script>
+</body>
+</html>
+
+
