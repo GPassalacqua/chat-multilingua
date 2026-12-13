@@ -58,8 +58,10 @@ function aggiornaBarraAmiciUI() {
     const info = statoAmiciOnline.find((s) => s.nome.toLowerCase() === nome.toLowerCase());
     const online = info && info.online;
     const stato = online ? `${pallinoVerde} (${info.stanza})` : pallinoGrigio;
-    const click = online && typeof impostaSussurro === "function"
-      ? `onclick="impostaSussurro('${info.id}', '${info.nome.replace(/'/g, "\\'")}')" style="cursor:pointer; text-decoration:underline; color:#0284c7;"`
+    const nomeSicuro = (info ? info.nome : nome).replace(/'/g, "\\'");
+    const idDest = online ? info.id : "";
+    const click = typeof impostaSussurro === "function"
+      ? `onclick="impostaSussurro('${idDest}', '${nomeSicuro}')" style="cursor:pointer; text-decoration:underline; color:${online ? '#0284c7' : '#666'};"`
       : `style="color:#666;"`;
     return `<span style="display:inline-flex; align-items:center; gap:4px; background:rgba(0,0,0,0.05); padding:3px 7px; border-radius:12px; margin:2px; font-size:0.85em;">
       <span ${click}>${stato} ${nome}</span>

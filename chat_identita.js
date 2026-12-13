@@ -15,10 +15,10 @@ const AVATAR_DISPONIBILI = new Array(
   { id: "le", label: String.fromCodePoint(0x1F981), nome: "Leone" },
   { id: "lu", label: String.fromCodePoint(0x1F43A), nome: "Lupo" },
   { id: "aq", label: String.fromCodePoint(0x1F985), nome: "Aquila" },
-  { id: "sc", label: String.fromCodePoint(0x1F6E1), nome: "Scudo" },
-  { id: "sp", label: String.fromCodePoint(0x2694), nome: "Spade" },
+  { id: "sc", label: String.fromCodePoint(0x1F3F0), nome: "Castello" },
+  { id: "sp", label: String.fromCodePoint(0x1F525), nome: "Fuoco" },
   { id: "co", label: String.fromCodePoint(0x1F451), nome: "Corona" },
-  { id: "st", label: String.fromCodePoint(0x2B50), nome: "Stella" }
+  { id: "st", label: String.fromCodePoint(0x1F31F), nome: "Stella" }
 );
 
 function ottieniBrowserId() {

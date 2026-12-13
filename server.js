@@ -118,6 +118,13 @@ io.on("connection", (socket) => {
     socket.emit("ingresso_confermato", { nome: nomeOk, userPass: uPassOk, lingua: linguaOk, avatar: avatarFinale, stanza: stanzaOk });
     const infoStanza = stanzeAttive.get(stanzaOk);
     socket.emit("aggiorna_ordine", infoStanza ? infoStanza.ordine : null);
+    
+    const reg = utentiRegistrati.get(chiaveUtente);
+    if (reg && reg.ultimoMessaggio) {
+      socket.emit("nuovo_sussurro", reg.ultimoMessaggio);
+      reg.ultimoMessaggio = null;
+      salvaUtentiDB();
+    }
 
     if (vecchia && vecchia !== stanzaOk) {
       aggiornaUtentiStanza(vecchia);
@@ -154,15 +161,35 @@ io.on("connection", (socket) => {
 
   socket.on("messaggio_privato", (pacchetto) => {
     const mittente = utentiConnessi.get(socket.id);
-    const destinatario = utentiConnessi.get(pacchetto.destinatarioId);
-    if (!mittente || !destinatario) { socket.emit("errore_chat", "Il giocatore destinatario non è più online."); return; }
+    if (!mittente) return;
     const adesso = Date.now();
     if (adesso - ultimoInvio < 1000 || !pacchetto.testoUniversale || pacchetto.testoUniversale.length > 250) return;
     ultimoInvio = adesso;
+
     pacchetto.mittenteId = mittente.id;
     pacchetto.mittente = `${mittente.avatar} ${mittente.nome}`;
     pacchetto.linguaOrigine = mittente.lingua;
-    io.to(destinatario.id).emit("nuovo_sussurro", pacchetto);
+
+    let destinatario = pacchetto.destinatarioId ? utentiConnessi.get(pacchetto.destinatarioId) : null;
+    if (!destinatario && pacchetto.destinatarioNome) {
+      const targetLower = pacchetto.destinatarioNome.toLowerCase();
+      for (const u of utentiConnessi.values()) {
+        if (u.nome.toLowerCase() === targetLower) { destinatario = u; break; }
+      }
+    }
+
+    if (destinatario) {
+      io.to(destinatario.id).emit("nuovo_sussurro", pacchetto);
+    } else if (pacchetto.destinatarioNome) {
+      const reg = utentiRegistrati.get(pacchetto.destinatarioNome.toLowerCase());
+      if (reg) {
+        reg.ultimoMessaggio = pacchetto;
+        salvaUtentiDB();
+        socket.emit("avviso_stanza", `${pacchetto.destinatarioNome} non \u00E8 collegato: ultimo messaggio salvato per il suo rientro.`);
+      } else {
+        socket.emit("errore_chat", "Utente non trovato o mai registrato.");
+      }
+    }
   });
 
   socket.on("imposta_ordine", (pacchetto) => {

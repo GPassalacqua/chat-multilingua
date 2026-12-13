@@ -61,7 +61,8 @@ function ripristinaTerminiProtetti(testoTradotto, termini) {
 }
 
 async function inviaMessaggio() {
-  if (!mioProfilo.registrato || !altriUtentiPresenti) return;
+  if (!mioProfilo.registrato) return;
+  if (!altriUtentiPresenti && !destinatarioSussurro) return;
   const testoOrig = inputMessaggio.value.trim();
   if (!testoOrig) return;
 
@@ -75,7 +76,12 @@ async function inviaMessaggio() {
 
   if (destinatarioSussurro) {
     aggiungiRiga(`[Sussurro a ${destinatarioSussurro.nome}]`, pulitoLocale, null, true);
-    socket.emit("messaggio_privato", { destinatarioId: destinatarioSussurro.id, testoUniversale, terminiProtetti: termini });
+    socket.emit("messaggio_privato", {
+      destinatarioId: destinatarioSussurro.id,
+      destinatarioNome: destinatarioSussurro.nome,
+      testoUniversale,
+      terminiProtetti: termini
+    });
   } else {
     aggiungiRiga(mioProfilo.nome + " (Tu)", pulitoLocale);
     socket.emit("messaggio_universale", { mittente: mioProfilo.nome, stanza: mioProfilo.stanza, testoUniversale, terminiProtetti: termini });
