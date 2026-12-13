@@ -130,13 +130,14 @@ window.addEventListener("DOMContentLoaded", () => {
     pannelloAmici = document.createElement("div");
     pannelloAmici.id = "pannello-amici";
     pannelloAmici.style.cssText = "padding:6px 10px; margin:8px 0; border:1px solid #cbd5e1; border-radius:6px; font-size:0.9em;";
-    pannelloAmici.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><b data-ui>I tuoi Amici:</b><button type="button" id="btn-aggiungi-amico-manuale" style="width:auto; padding:2px 8px; font-size:0.8em; background:#0284c7; border-radius:4px;">+ Aggiungi</button></div><div id="box-lista-amici"></div>`;
+    pannelloAmici.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><b data-ui>I tuoi Amici:</b><button type="button" id="btn-aggiungi-amico-manuale" style="width:auto; padding:2px 8px; font-size:0.8em; background:#0284c7; border-radius:4px;">+<span data-ui>Aggiungi</span></button></div><div id="box-lista-amici"></div>`;
     boxChat.parentNode.insertBefore(pannelloAmici, boxChat);
     document.getElementById("btn-aggiungi-amico-manuale").addEventListener("click", () => {
       const nome = prompt("Inserisci il nickname dell'amico da salvare:");
       if (nome && typeof aggiungiAmico === "function") aggiungiAmico(nome);
     });
     if (typeof aggiornaBarraAmiciUI === "function") aggiornaBarraAmiciUI();
+    aggiornaTraduzioniUI();
   }
 
   let boxUtenti = document.getElementById("utenti-online");

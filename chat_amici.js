@@ -49,7 +49,8 @@ function aggiornaBarraAmiciUI() {
   const box = document.getElementById("box-lista-amici");
   if (!box) return;
   if (listaAmici.length === 0) {
-    box.innerHTML = `<span style="font-size:0.85em; color:#666;">Nessun amico salvato. Clicca su + accanto a un utente per aggiungerlo.</span>`;
+    box.innerHTML = `<span style="font-size:0.85em; color:#666;" data-ui>Nessun amico salvato. Clicca su + accanto a un utente per aggiungerlo.</span>`;
+    if (typeof applicaLinguaInterfaccia === "function") applicaLinguaInterfaccia();
     return;
   }
   const pallinoVerde = String.fromCodePoint(0x1F7E2);
@@ -58,10 +59,8 @@ function aggiornaBarraAmiciUI() {
     const info = statoAmiciOnline.find((s) => s.nome.toLowerCase() === nome.toLowerCase());
     const online = info && info.online;
     const stato = online ? `${pallinoVerde} (${info.stanza})` : pallinoGrigio;
-    const nomeSicuro = (info ? info.nome : nome).replace(/'/g, "\\'");
-    const idDest = online ? info.id : "";
-    const click = typeof impostaSussurro === "function"
-      ? `onclick="impostaSussurro('${idDest}', '${nomeSicuro}')" style="cursor:pointer; text-decoration:underline; color:${online ? '#0284c7' : '#666'};"`
+    const click = online && typeof impostaSussurro === "function"
+      ? `onclick="impostaSussurro('${info.id}', '${info.nome.replace(/'/g, "\\'")}')" style="cursor:pointer; text-decoration:underline; color:#0284c7;"`
       : `style="color:#666;"`;
     return `<span style="display:inline-flex; align-items:center; gap:4px; background:rgba(0,0,0,0.05); padding:3px 7px; border-radius:12px; margin:2px; font-size:0.85em;">
       <span ${click}>${stato} ${nome}</span>

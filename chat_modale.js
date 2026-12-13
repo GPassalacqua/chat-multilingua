@@ -109,6 +109,17 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
     if (!stanza) return alert("Inserisci o seleziona una stanza.");
 
     if (!soloCambioStanza && typeof applicaLinguaInterfaccia === "function") applicaLinguaInterfaccia(lingua, false);
+
+    if (!soloCambioStanza && typeof salvaProfiloLocale === "function") {
+      salvaProfiloLocale({
+        nome,
+        userPass,
+        lingua,
+        avatar: avatarSelezionato,
+        stanza
+      });
+    }
+
     socket.emit("registra_e_entra", {
       nome, userPass, browserId: ottieniBrowserId(), lingua,
       avatar: avatarSelezionato, cambiaAvatar: avatarCambiato, stanza, password, creaNuova
