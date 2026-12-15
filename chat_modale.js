@@ -5,8 +5,8 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
 
   const params = new URLSearchParams(window.location.search);
   const nickPrecomp = (params.get("nick") || mioProfilo.nome || "").trim();
-  const uPassPrecomp = (params.get("upass") || mioProfilo.userPass || "").trim();
   const stanzaPrecomp = (params.get("stanza") || "").trim();
+  const eraGiaRegistrato = Boolean(mioProfilo.nome);
 
   const overlay = document.createElement("div");
   overlay.id = "modale-registrazione";
@@ -19,9 +19,7 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
 
   const bloccoNomeLingua = soloCambioStanza ? "" : `
     <label style="display:block; margin-bottom:4px; font-weight:bold;">Nickname Giocatore:</label>
-    <input id="reg-nome" type="text" maxlength="15" value="${nickPrecomp}" placeholder="Es. LordMarco" style="width:100%; padding:8px; margin-bottom:8px; box-sizing:border-box;">
-    <label style="display:block; margin-bottom:4px; font-weight:bold;">Password Personale (opzionale):</label>
-    <input id="reg-user-pass" type="password" maxlength="25" value="${uPassPrecomp}" placeholder="Protegge il nick" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
+    <input id="reg-nome" type="text" maxlength="15" value="${nickPrecomp}" placeholder="Es. LordMarco" style="width:100%; padding:8px; margin-bottom:10px; box-sizing:border-box;">
     <label style="display:block; margin-bottom:4px; font-weight:bold;">Scegli il tuo Avatar (fisso sul nick):</label>
     <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:10px;">${bottoniAvatar}</div>
     <label style="display:block; margin-bottom:4px; font-weight:bold;">Lingua Principale:</label>
@@ -29,7 +27,7 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
   `;
 
   const titoloModale = modificaProfilo ? "Il tuo Profilo" : (soloCambioStanza ? "Cambia o Crea Stanza" : "Benvenuto in Chat Alleanza");
-  const btnScaricaHTML = soloCambioStanza ? "" : `<button id="btn-scarica-accesso" type="button" style="width:100%; padding:10px; margin-bottom:10px; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">${ICONA_SCARICA} Scarica File Accesso (.html)</button>`;
+  const btnScaricaHTML = soloCambioStanza ? "" : `<button id="btn-scarica-accesso" type="button" style="width:100%; padding:10px; margin-bottom:10px; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">${ICONA_SCARICA} Scarica Icona / File Accesso (.html)</button>`;
 
   overlay.innerHTML = `
     <div style="background:#fff; color:#111; padding:16px; border-radius:12px; max-width:380px; width:100%; max-height:92vh; overflow-y:auto; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
@@ -80,12 +78,11 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
   if (btnScarica) {
     btnScarica.addEventListener("click", () => {
       const n = document.getElementById("reg-nome").value.trim();
-      const up = document.getElementById("reg-user-pass").value.trim();
       const lg = document.getElementById("reg-lingua").value;
       const isNuova = overlay.querySelector('input[name="modo-stanza"]:checked').value === "nuova";
       const st = isNuova ? document.getElementById("reg-nuova-nome").value.trim() : document.getElementById("reg-stanza").value;
       const rp = document.getElementById("reg-pass").value.trim();
-      scaricaFileAccesso(n, up, lg, avatarSelezionato, st || "Generale", rp);
+      scaricaFileAccesso(n, "", lg, avatarSelezionato, st || "Generale", rp);
     });
   }
 
@@ -99,7 +96,6 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
 
   document.getElementById("btn-entra-chat").addEventListener("click", () => {
     const nome = soloCambioStanza ? mioProfilo.nome : document.getElementById("reg-nome").value.trim();
-    const userPass = soloCambioStanza ? mioProfilo.userPass : document.getElementById("reg-user-pass").value.trim();
     const lingua = soloCambioStanza ? mioProfilo.lingua : document.getElementById("reg-lingua").value;
     if (!nome) return alert("Inserisci il tuo nickname.");
 
@@ -113,16 +109,20 @@ function mostraFinestraStanza(soloCambioStanza = false, modificaProfilo = false)
     if (!soloCambioStanza && typeof salvaProfiloLocale === "function") {
       salvaProfiloLocale({
         nome,
-        userPass,
+        userPass: "",
         lingua,
         avatar: avatarSelezionato,
         stanza
       });
+      if (!eraGiaRegistrato && typeof scaricaFileAccesso === "function") {
+        scaricaFileAccesso(nome, "", lingua, avatarSelezionato, stanza, password);
+      }
     }
 
     socket.emit("registra_e_entra", {
-      nome, userPass, browserId: ottieniBrowserId(), lingua,
+      nome, userPass: "", browserId: ottieniBrowserId(), lingua,
       avatar: avatarSelezionato, cambiaAvatar: avatarCambiato, stanza, password, creaNuova
     });
   });
 }
+

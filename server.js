@@ -6,10 +6,34 @@ const { utentiRegistrati, salvaUtentiDB } = require("./server_db");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { cors: { origin: "*" } });
 
 const AVATAR_DEFAULT = String.fromCodePoint(0x1F91D);
 app.use(express.static(__dirname));
+
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  next();
+});
+
+/* API per far verificare l'utente alla Sala Giochi su Altervista */
+app.get("/api/verifica-utente", (req, res) => {
+  const nick = (req.query.nick || "").trim().toLowerCase();
+  const browserId = (req.query.browserId || "").trim();
+  if (!nick || !utentiRegistrati.has(nick)) {
+    return res.json({ registrato: false });
+  }
+  const u = utentiRegistrati.get(nick);
+  if (u.browserId && browserId && u.browserId !== browserId) {
+    return res.json({ registrato: false, errore: "Browser diverso" });
+  }
+  return res.json({
+    registrato: true,
+    nome: u.nome,
+    lingua: u.lingua || "it",
+    avatar: u.avatar || AVATAR_DEFAULT
+  });
+});
 
 const utentiConnessi = new Map();
 const stanzeAttive = new Map();
@@ -55,27 +79,24 @@ io.on("connection", (socket) => {
   let ultimoInvio = 0;
   inviaListaStanze(socket);
 
-  socket.on("registra_e_entra", ({ nome, userPass, browserId, lingua, avatar, cambiaAvatar, stanza, password, creaNuova }) => {
+  socket.on("registra_e_entra", ({ nome, browserId, lingua, avatar, cambiaAvatar, stanza, password, creaNuova }) => {
     const nomeOk = (nome || "").trim().slice(0, 15);
     if (!nomeOk) { socket.emit("errore_stanza", "Inserisci un nickname valido."); return; }
 
     const chiaveUtente = nomeOk.toLowerCase();
-    const uPassOk = (userPass || "").trim();
     const browserOk = (browserId || "").trim().slice(0, 64);
+    const linguaOk = (lingua || "it").trim().toLowerCase();
     let avatarFinale = (avatar || AVATAR_DEFAULT).slice(0, 8);
 
     if (utentiRegistrati.has(chiaveUtente)) {
       const salvato = utentiRegistrati.get(chiaveUtente);
       if (salvato.browserId && browserOk && salvato.browserId !== browserOk) {
-        socket.emit("errore_stanza", "Questo nickname è registrato su un altro browser.");
-        return;
-      }
-      if (salvato.pass && salvato.pass !== uPassOk) {
-        socket.emit("errore_stanza", "Password personale errata per questo nickname.");
+        socket.emit("errore_stanza", "Questo nickname è già registrato su un altro browser.");
         return;
       }
       let aggiornato = false;
       if (!salvato.browserId && browserOk) { salvato.browserId = browserOk; aggiornato = true; }
+      if (salvato.lingua !== linguaOk) { salvato.lingua = linguaOk; aggiornato = true; }
       if (salvato.avatar && !cambiaAvatar) {
         avatarFinale = salvato.avatar;
       } else if (cambiaAvatar && avatarFinale !== salvato.avatar) {
@@ -84,11 +105,10 @@ io.on("connection", (socket) => {
       }
       if (aggiornato) salvaUtentiDB();
     } else {
-      utentiRegistrati.set(chiaveUtente, { nome: nomeOk, pass: uPassOk, browserId: browserOk, avatar: avatarFinale });
+      utentiRegistrati.set(chiaveUtente, { nome: nomeOk, browserId: browserOk, lingua: linguaOk, avatar: avatarFinale });
       salvaUtentiDB();
     }
-
-    const linguaOk = lingua || "it";
+/* seconda parte */
     const stanzaOk = (stanza || "Generale").trim().slice(0, 25) || "Generale";
     const passStanzaOk = (password || "").trim();
 
@@ -115,10 +135,10 @@ io.on("connection", (socket) => {
     utentiConnessi.set(socket.id, { id: socket.id, nome: nomeOk, lingua: linguaOk, avatar: avatarFinale, stanza: stanzaOk });
     socket.join(stanzaOk);
 
-    socket.emit("ingresso_confermato", { nome: nomeOk, userPass: uPassOk, lingua: linguaOk, avatar: avatarFinale, stanza: stanzaOk });
+    socket.emit("ingresso_confermato", { nome: nomeOk, userPass: "", lingua: linguaOk, avatar: avatarFinale, stanza: stanzaOk });
     const infoStanza = stanzeAttive.get(stanzaOk);
     socket.emit("aggiorna_ordine", infoStanza ? infoStanza.ordine : null);
-    
+
     const reg = utentiRegistrati.get(chiaveUtente);
     if (reg && reg.ultimoMessaggio) {
       socket.emit("nuovo_sussurro", reg.ultimoMessaggio);
@@ -140,6 +160,8 @@ io.on("connection", (socket) => {
     const u = utentiConnessi.get(socket.id);
     if (!u) return;
     u.lingua = nuovaLingua;
+    const reg = utentiRegistrati.get(u.nome.toLowerCase());
+    if (reg) { reg.lingua = nuovaLingua; salvaUtentiDB(); }
     aggiornaUtentiStanza(u.stanza);
     socket.to(u.stanza).emit("avviso_stanza", `${u.avatar} ${u.nome} ora parla ${nuovaLingua.toUpperCase()}.`);
   });

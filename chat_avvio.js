@@ -4,10 +4,12 @@ let autoAccessoEseguito = false;
 function scaricaFileAccesso(nome, userPass, lingua, avatar, stanza, roomPass) {
   const n = (nome || "").trim();
   if (!n) return alert("Inserisci prima il tuo Nickname per generare il file.");
-  const baseUrl = window.location.origin + window.location.pathname;
+  const baseUrl = typeof ottieniUrlChat === "function"
+    ? ottieniUrlChat()
+    : (window.location.origin + window.location.pathname);
+
   const q = new URLSearchParams();
   q.set("nick", n);
-  if (userPass) q.set("upass", userPass);
   if (lingua) q.set("lang", lingua);
   if (avatar) q.set("av", avatar);
   if (stanza) q.set("stanza", stanza);
@@ -18,7 +20,7 @@ function scaricaFileAccesso(nome, userPass, lingua, avatar, stanza, roomPass) {
 
   const linkCompleto = baseUrl + "?" + q.toString();
   const contenutoHTML = "<!DOCTYPE html><html><head><meta charset=\"UTF-8\">"
-    + "<title>Accesso Chat Alleanza - " + n + "</title>"
+    + "<title>Chat Alleanza - " + n + "</title>"
     + "<meta http-equiv=\"refresh\" content=\"0;url=" + linkCompleto + "\">"
     + "</head><body style=\"font-family:sans-serif;text-align:center;padding:40px;\">"
     + "<p>Connessione automatica alla Chat Alleanza in corso...</p>"
@@ -29,7 +31,7 @@ function scaricaFileAccesso(nome, userPass, lingua, avatar, stanza, roomPass) {
   const blob = new Blob(new Array(contenutoHTML), { type: "text/html;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "accesso-chat-" + n.replace(/[^a-zA-Z0-9_-]/g, "_") + ".html";
+  a.download = "Chat-Alleanza-" + n.replace(/[^a-zA-Z0-9_-]/g, "_") + ".html";
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -51,7 +53,6 @@ function tentaAutoAccesso() {
   importaAmiciDaUrl(params);
 
   const nickUrl = (params.get("nick") || "").trim().slice(0, 15);
-  const uPassUrl = (params.get("upass") || "").trim();
   const langUrl = (params.get("lang") || "").trim().toLowerCase();
   const avUrl = (params.get("av") || "").trim();
   const stanzaUrl = (params.get("stanza") || "").trim().slice(0, 25);
@@ -67,7 +68,7 @@ function tentaAutoAccesso() {
     }
     socket.emit("registra_e_entra", {
       nome: nickUrl,
-      userPass: uPassUrl,
+      userPass: "",
       browserId: ottieniBrowserId(),
       lingua: linguaScelta,
       avatar: avUrl || mioProfilo.avatar,
@@ -88,7 +89,7 @@ function tentaAutoAccesso() {
     const linguaAttiva = sessionStorage.getItem("linguaSessioneTemp") || salvato.lingua || mioProfilo.lingua;
     socket.emit("registra_e_entra", {
       nome: salvato.nome,
-      userPass: salvato.userPass || "",
+      userPass: "",
       browserId: ottieniBrowserId(),
       lingua: linguaAttiva,
       avatar: salvato.avatar || AVATAR_DEFAULT,
@@ -102,3 +103,4 @@ function tentaAutoAccesso() {
 
   return false;
 }
+

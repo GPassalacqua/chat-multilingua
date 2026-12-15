@@ -1,3 +1,4 @@
+/* chat_icona.js - Collegamento pulsante Icona Desktop al file di accesso personale */
 const URL_CHAT_FISSO = "https://ml-chat-it.onrender.com/";
 
 function ottieniUrlChat() {
@@ -5,24 +6,25 @@ function ottieniUrlChat() {
   return window.location.origin + window.location.pathname;
 }
 
-function scaricaIconaDesktop() {
-  const url = ottieniUrlChat();
-  const contenuto =
-    "[InternetShortcut]\r\n" +
-    "URL=" + url + "\r\n";
+function gestisciClickIconaDesktop() {
+  const salvato = typeof caricaProfiloSalvato === "function" ? caricaProfiloSalvato() : null;
+  const nomeAttuale = (mioProfilo && mioProfilo.nome) || (salvato && salvato.nome) || "";
+  const linguaAttuale = (mioProfilo && mioProfilo.lingua) || (salvato && salvato.lingua) || "it";
+  const avatarAttuale = (mioProfilo && mioProfilo.avatar) || (salvato && salvato.avatar) || "";
 
-  const blob = new Blob([contenuto], {
-    type: "application/internet-shortcut;charset=utf-8"
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "Chat-Alleanza.url";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(a.href);
+  if (!nomeAttuale) {
+    alert("Prima inserisci il tuo Nickname e la tua Lingua per creare la tua icona personale!");
+    const btnProfilo = document.getElementById("btn-profilo");
+    if (btnProfilo) btnProfilo.click();
+    return;
+  }
+
+  if (typeof scaricaFileAccesso === "function") {
+    scaricaFileAccesso(nomeAttuale, "", linguaAttuale, avatarAttuale, "Generale", "");
+  }
 }
+
 document.addEventListener("DOMContentLoaded", () => {
   const btn = document.getElementById("btn-icona-desktop");
-  if (btn) btn.addEventListener("click", scaricaIconaDesktop);
+  if (btn) btn.addEventListener("click", gestisciClickIconaDesktop);
 });
