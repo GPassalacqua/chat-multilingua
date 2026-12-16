@@ -91,7 +91,7 @@ io.on("connection", (socket) => {
     if (utentiRegistrati.has(chiaveUtente)) {
       const salvato = utentiRegistrati.get(chiaveUtente);
       if (salvato.browserId && browserOk && salvato.browserId !== browserOk) {
-        socket.emit("errore_stanza", "Questo nickname è già registrato su un altro browser.");
+        socket.emit("errore_stanza", "Questo nickname &egrave; gi&agrave; registrato su un altro browser.");
         return;
       }
       let aggiornato = false;
@@ -113,7 +113,7 @@ io.on("connection", (socket) => {
     const passStanzaOk = (password || "").trim();
 
     if (creaNuova) {
-      if (stanzeAttive.has(stanzaOk)) { socket.emit("errore_stanza", "Esiste già una stanza con questo nome."); return; }
+      if (stanzeAttive.has(stanzaOk)) { socket.emit("errore_stanza", "Esiste gi&agrave; una stanza con questo nome."); return; }
       stanzeAttive.set(stanzaOk, { password: passStanzaOk || null, ordine: null });
       inviaListaStanze();
     } else {
@@ -151,7 +151,7 @@ io.on("connection", (socket) => {
       socket.to(vecchia).emit("avviso_stanza", `${avatarFinale} ${nomeOk} ha lasciato la stanza.`);
     }
     aggiornaUtentiStanza(stanzaOk);
-    socket.to(stanzaOk).emit("avviso_stanza", `${avatarFinale} ${nomeOk} (${linguaOk.toUpperCase()}) è entrato nella stanza.`);
+    socket.to(stanzaOk).emit("avviso_stanza", `${avatarFinale} ${nomeOk} (${linguaOk.toUpperCase()}) &egrave; entrato nella stanza.`);
   });
 
   socket.on("controlla_amici", (listaNomi) => inviaStatoAmici(socket, listaNomi));
@@ -237,7 +237,7 @@ io.on("connection", (socket) => {
       const nome = `${u.avatar || AVATAR_DEFAULT} ${u.nome}`;
       utentiConnessi.delete(socket.id);
       aggiornaUtentiStanza(stanza);
-      socket.to(stanza).emit("avviso_stanza", `${nome} è uscito dalla chat.`);
+      socket.to(stanza).emit("avviso_stanza", `${nome} &egrave; uscito dalla chat.`);
     }
   });
 });
