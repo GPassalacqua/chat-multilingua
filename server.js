@@ -91,7 +91,7 @@ io.on("connection", (socket) => {
     if (utentiRegistrati.has(chiaveUtente)) {
       const salvato = utentiRegistrati.get(chiaveUtente);
       if (salvato.browserId && browserOk && salvato.browserId !== browserOk) {
-        socket.emit("errore_stanza", "Questo nickname &#232; gi&#224; registrato su un altro browser.");
+        socket.emit("errore_stanza", "Questo nickname è già registrato su un altro browser.");
         return;
       }
       let aggiornato = false;
@@ -118,7 +118,7 @@ io.on("connection", (socket) => {
       inviaListaStanze();
     } else {
       const info = stanzeAttive.get(stanzaOk);
-      if (!info) { socket.emit("errore_stanza", "La stanza selezionata non esiste pi�."); return; }
+      if (!info) { socket.emit("errore_stanza", "La stanza selezionata non esiste più."); return; }
       if (info.password && info.password !== passStanzaOk) { socket.emit("errore_stanza", "Password errata per questa stanza."); return; }
     }
 
