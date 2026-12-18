@@ -91,7 +91,7 @@ io.on("connection", (socket) => {
     if (utentiRegistrati.has(chiaveUtente)) {
       const salvato = utentiRegistrati.get(chiaveUtente);
       if (salvato.browserId && browserOk && salvato.browserId !== browserOk) {
-        socket.emit("errore_stanza", "Questo nickname é già registrato su un altro browser.");
+        socket.emit("errore_stanza", "Questo nickname \u00E8 gi\u00E0 registrato su un altro browser.");
         return;
       }
       let aggiornato = false;
