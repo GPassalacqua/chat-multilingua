@@ -113,7 +113,7 @@ io.on("connection", (socket) => {
     const passStanzaOk = (password || "").trim();
 
     if (creaNuova) {
-      if (stanzeAttive.has(stanzaOk)) { socket.emit("errore_stanza", "Esiste gi&#224; una stanza con questo nome."); return; }
+      if (stanzeAttive.has(stanzaOk)) { socket.emit("errore_stanza", "Esiste gi\u00E0 una stanza con questo nome."); return; }
       stanzeAttive.set(stanzaOk, { password: passStanzaOk || null, ordine: null });
       inviaListaStanze();
     } else {
